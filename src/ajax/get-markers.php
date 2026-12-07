@@ -49,27 +49,36 @@ function ajax_get_post_markers($params, $cache_expiry) {
        $args['meta_query'][] = array('key' => 'group_detail_live_projects', 'compare' => 'LIKE', 'value' => $params['topic']);
     }
     
-    if(array_key_exists('show_recent', $params)) {
+    // "Only show recently active groups" applies to groups (initiatives) only —
+    // trainers are always shown, however long since their profile was edited.
+    $recent_groups_after = null;
+    if(array_key_exists('show_recent', $params) && in_array('initiatives', $args['post_type'])) {
       $recent_day_count = (get_field('recent_day_count', 'options')) ? (get_field('recent_day_count', 'options')) : 365;
       $date_one_year_past = new DateTime('-' . $recent_day_count . 'days');
-      $args['date_query'] = array(
-        array(
-          'column' => 'post_modified',
-          'after' => array(
-            'year' => (int)$date_one_year_past->format('Y'),
-            'month' => (int)$date_one_year_past->format('m'),
-            'day' => (int)$date_one_year_past->format('d'),
+      $recent_groups_after = $date_one_year_past->format('Y-m-d');
+
+      if($args['post_type'] === array('initiatives')) {
+        // Groups only: let the query do the filtering.
+        $args['date_query'] = array(
+          array(
+            'column' => 'post_modified',
+            'after' => array(
+              'year' => (int)$date_one_year_past->format('Y'),
+              'month' => (int)$date_one_year_past->format('m'),
+              'day' => (int)$date_one_year_past->format('d'),
+            )
           )
-        )
-      );
+        );
+        $recent_groups_after = null;
+      }
     }
-    
+
     if(!empty($_POST['value']['search'])) {
       $args['s'] = $_POST['value']['search'];
     }
 
 
-    $path = TEMPLATEPATH . '/cache/' . md5(serialize($args)) . '.json';
+    $path = TEMPLATEPATH . '/cache/' . md5(serialize(array($args, $recent_groups_after))) . '.json';
 
     if(!file_exists($path) || filemtime($path) < time() - $cache_expiry ) {
       $posts = get_posts($args);
@@ -81,6 +90,11 @@ function ajax_get_post_markers($params, $cache_expiry) {
           $post_type = get_post_type($post->ID);
           
           if($post_type === 'initiatives') {
+            // Mixed groups + trainers query: drop groups not modified recently.
+            // Matches date_query 'after' (exclusive of the cutoff day itself).
+            if($recent_groups_after && substr($post->post_modified, 0, 10) <= $recent_groups_after) {
+              continue;
+            }
             $map = get_field('map', $post->ID);
           }
           
