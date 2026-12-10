@@ -1,0 +1,146 @@
+/*
+ * Content blocks
+ *
+ * Reusable layout pieces for page content written in the classic editor's
+ * Text tab. Tailwind can't scan post content in the database, so page
+ * content uses these classes rather than utility classes.
+ *
+ *   .content-panel            rounded coloured panel
+ *     -mustard / -navy / -teal / -cream   colour variants
+ *     .art-flower / .art-spiral / .art-watering-can / .art-sprig
+ *                             decorative illustration in a corner
+ *   .content-eyebrow          small uppercase label above a heading
+ *   .content-lead             larger intro paragraph
+ *   .content-split            text + figure side by side from md up
+ *   .content-art-hub          hub diagram illustration (decorative)
+ *   .hex-gallery              photos as a staggered hexagon grid
+ *   .content-photo            full-width rounded photo
+ */
+
+/* Panels */
+
+.rich-text .content-panel {
+  @apply relative overflow-hidden rounded-box px-6 py-8 my-10 md:px-10 md:py-12;
+}
+
+.rich-text .content-panel > * {
+  @apply relative z-1;
+}
+
+.rich-text .content-panel > :first-child {
+  @apply mt-0;
+}
+
+.rich-text .content-panel > :last-child {
+  @apply mb-0;
+}
+
+.rich-text .content-panel-mustard {
+  @apply bg-brand-tertiary text-brand-primary;
+}
+
+.rich-text .content-panel-navy {
+  @apply bg-brand-primary text-brand-white;
+}
+
+.rich-text .content-panel-teal {
+  @apply bg-brand-v3 text-white;
+}
+
+.rich-text .content-panel-cream {
+  @apply bg-base-100 text-base-content border border-base-300;
+}
+
+.rich-text .content-panel-navy h2,
+.rich-text .content-panel-navy h3,
+.rich-text .content-panel-teal h3 {
+  @apply text-brand-tertiary;
+}
+
+.rich-text .content-panel-navy a:not(.btn),
+.rich-text .content-panel-teal a:not(.btn) {
+  @apply text-brand-white;
+}
+
+/* Decorative illustrations, drawn behind the panel content */
+
+.rich-text .content-panel[class*="art-"]::before {
+  @apply content-[''] absolute z-0 bg-contain bg-no-repeat pointer-events-none opacity-30 md:opacity-100;
+}
+
+.rich-text .art-flower::before {
+  @apply w-48 h-48 -right-12 -bottom-12 md:w-60 md:h-60;
+  background-image: url('../../images/hub-pathway/flower.webp');
+}
+
+/* Hero: bigger and faded, sitting behind the text like the PDF cover */
+.rich-text .content-panel-mustard.art-flower::before {
+  @apply w-64 h-64 -right-16 -bottom-16 opacity-40 md:w-80 md:h-80 md:opacity-50;
+}
+
+.rich-text .art-spiral::before {
+  @apply w-28 h-28 right-6 top-6 md:w-36 md:h-36;
+  background-image: url('../../images/hub-pathway/spiral.webp');
+}
+
+.rich-text .art-watering-can::before {
+  @apply w-40 h-40 -right-4 -bottom-6 bg-bottom md:w-56 md:h-56;
+  background-image: url('../../images/hub-pathway/watering-can.webp');
+}
+
+.rich-text .art-sprig::before {
+  @apply w-24 h-48 -right-2 -bottom-4 bg-bottom md:w-32 md:h-64;
+  background-image: url('../../images/hub-pathway/sprig-red.webp');
+}
+
+/* Keep text clear of the corner art on wider screens */
+.rich-text .content-panel.art-flower,
+.rich-text .content-panel.art-spiral {
+  @apply md:pr-44;
+}
+
+/* Typography helpers */
+
+.rich-text .content-eyebrow {
+  @apply text-sm font-bold uppercase tracking-widest mb-2;
+}
+
+.rich-text .content-lead {
+  @apply text-xl leading-relaxed;
+}
+
+/* Text + figure */
+
+.rich-text .content-split {
+  @apply grid gap-6 items-center my-10 md:grid-cols-[3fr_2fr];
+}
+
+.rich-text .content-split > :first-child > :first-child {
+  @apply mt-0;
+}
+
+.rich-text .content-art-hub {
+  @apply w-48 h-48 mx-auto bg-contain bg-center bg-no-repeat md:w-full md:h-64;
+  background-image: url('../../images/hub-pathway/hub-diagram.webp');
+}
+
+/* Hexagon photo gallery: three columns, middle column dropped half a hex */
+
+.rich-text .hex-gallery {
+  @apply grid grid-cols-3 gap-x-2 gap-y-1 my-10 pb-[17%];
+}
+
+.rich-text .hex-gallery img {
+  @apply w-full aspect-square object-cover;
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+}
+
+.rich-text .hex-gallery img:nth-child(3n + 2) {
+  @apply translate-y-1/2;
+}
+
+/* Photos */
+
+.rich-text .content-photo {
+  @apply w-full rounded-box my-6;
+}

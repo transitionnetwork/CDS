@@ -9,7 +9,9 @@ export default defineConfig({
     viteStaticCopy({
       targets: [
         {
-          src: 'assets/images/*',
+          // Loose files only: icons/ has its own target below, and
+          // subfolders like hub-pathway/ are bundled from the CSS.
+          src: 'assets/images/*.*',
           dest: 'img',
         },
         {
@@ -33,6 +35,9 @@ export default defineConfig({
         entryFileNames: 'js/[name].js',
         chunkFileNames: 'js/[name].js',
         assetFileNames: (assetInfo) => {
+          if (assetInfo.names?.[0]?.endsWith('.webp')) {
+            return 'img/[name].[ext]'
+          }
           if (assetInfo.names?.[0]?.endsWith('.png') || assetInfo.names?.[0]?.endsWith('.jpg') || assetInfo.names?.[0]?.endsWith('.gif') || assetInfo.names?.[0]?.endsWith('.svg')) {
             return 'img/icons/[name].[ext]'
           }
